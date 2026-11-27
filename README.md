@@ -52,6 +52,12 @@ For each air conditioner, the following entities will be created:
 - **Energy**: Total energy consumption (kWh). This counter resets every time HA restarts.
 - **Mold-proof remaining**: Remaining time in mold-proof mode
 
+#### Diagnostics (disabled by default)
+These expose raw unit readings and are disabled by default; enable them from the device page if needed.
+- **Sensors**: Compressor Frequency (Hz), Compressor Run Time (s), Discharge Temperature, Outdoor Coil Temperature, Indoor Coil Temperature, Expansion Valve Position, DC Bus Voltage, Error Code, Indoor/Outdoor Fan Speed (rpm), Indoor Humidity
+- **Binary sensors**: Compressor Running, Error
+- **Raw values**: Outdoor Current, Human Detection, Cmode, Cmode C, AutoM, Faht, Coil Clean. Entities marked "(raw)" have an unconfirmed meaning and are shown as unprocessed integers.
+
 ### Configuration
 - **Mold-proof**: After the aircond is turned off, run it on fan mode for an hour to reduce mold and bacteria buildup. This is simulated and does not use Daikin's built-in mold-proof mode.
 - **Status LED**: Control the air conditioner's status LED light (if supported)

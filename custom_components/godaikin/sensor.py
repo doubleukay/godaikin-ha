@@ -3,16 +3,28 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
 from typing import Any
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
+    SensorEntityDescription,
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import UnitOfEnergy, UnitOfPower, UnitOfTemperature, UnitOfTime
+from homeassistant.const import (
+    PERCENTAGE,
+    REVOLUTIONS_PER_MINUTE,
+    UnitOfElectricPotential,
+    UnitOfEnergy,
+    UnitOfFrequency,
+    UnitOfPower,
+    UnitOfTemperature,
+    UnitOfTime,
+)
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -42,6 +54,10 @@ async def async_setup_entry(
                 GodaikinEnergySensor(coordinator, unique_id),
                 GodaikinMoldProofRemainingSensor(coordinator, unique_id),
             ]
+        )
+        entities.extend(
+            GodaikinDiagnosticSensor(coordinator, unique_id, description)
+            for description in DIAGNOSTIC_SENSORS
         )
 
     async_add_entities(entities)
@@ -206,3 +222,160 @@ class GodaikinMoldProofRemainingSensor(GodaikinSensorBase):
             self._unique_id
         )
         return round(remaining_seconds / 60, 1)
+
+
+@dataclass(frozen=True, kw_only=True)
+class GodaikinDiagnosticSensorDescription(SensorEntityDescription):
+    """Describes a raw shadowState.Sta_* diagnostic sensor.
+
+    ``key`` is the unique-id suffix and must never change once shipped.
+    """
+
+    field: str
+    label: str
+    entity_category: EntityCategory | None = EntityCategory.DIAGNOSTIC
+    entity_registry_enabled_default: bool = False
+
+
+_MEASUREMENT = SensorStateClass.MEASUREMENT
+
+DIAGNOSTIC_SENSORS: tuple[GodaikinDiagnosticSensorDescription, ...] = (
+    GodaikinDiagnosticSensorDescription(
+        key="compressor_frequency",
+        field="Sta_ODCpFreq",
+        label="Compressor Frequency",
+        device_class=SensorDeviceClass.FREQUENCY,
+        native_unit_of_measurement=UnitOfFrequency.HERTZ,
+        state_class=_MEASUREMENT,
+    ),
+    GodaikinDiagnosticSensorDescription(
+        key="compressor_run_time",
+        field="Sta_CpRT",
+        label="Compressor Run Time",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        state_class=_MEASUREMENT,
+    ),
+    GodaikinDiagnosticSensorDescription(
+        key="discharge_temperature",
+        field="Sta_ODDiscTemp",
+        label="Discharge Temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=_MEASUREMENT,
+    ),
+    GodaikinDiagnosticSensorDescription(
+        key="outdoor_coil_temperature",
+        field="Sta_ODCoilTemp",
+        label="Outdoor Coil Temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=_MEASUREMENT,
+    ),
+    GodaikinDiagnosticSensorDescription(
+        key="indoor_coil_temperature",
+        field="Sta_IDCoilTemp",
+        label="Indoor Coil Temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=_MEASUREMENT,
+    ),
+    GodaikinDiagnosticSensorDescription(
+        key="expansion_valve_position",
+        field="Sta_ODEXVPulse",
+        label="Expansion Valve Position",
+        state_class=_MEASUREMENT,
+    ),
+    GodaikinDiagnosticSensorDescription(
+        key="dc_bus_voltage",
+        field="Sta_DCBus",
+        label="DC Bus Voltage",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=_MEASUREMENT,
+    ),
+    GodaikinDiagnosticSensorDescription(
+        key="error_code",
+        field="Sta_ErrCode",
+        label="Error Code",
+    ),
+    GodaikinDiagnosticSensorDescription(
+        key="indoor_fan_speed",
+        field="Sta_IDRPM",
+        label="Indoor Fan Speed",
+        native_unit_of_measurement=REVOLUTIONS_PER_MINUTE,
+        state_class=_MEASUREMENT,
+    ),
+    GodaikinDiagnosticSensorDescription(
+        key="outdoor_fan_speed",
+        field="Sta_ODRPM",
+        label="Outdoor Fan Speed",
+        native_unit_of_measurement=REVOLUTIONS_PER_MINUTE,
+        state_class=_MEASUREMENT,
+    ),
+    GodaikinDiagnosticSensorDescription(
+        key="indoor_humidity",
+        field="Sta_IDRh",
+        label="Indoor Humidity",
+        device_class=SensorDeviceClass.HUMIDITY,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=_MEASUREMENT,
+    ),
+    GodaikinDiagnosticSensorDescription(
+        key="outdoor_current_raw",
+        field="Sta_ODCurrConsp",
+        label="Outdoor Current (raw)",
+    ),
+    GodaikinDiagnosticSensorDescription(
+        key="human_detection_raw",
+        field="Sta_HumanDct",
+        label="Human Detection (raw)",
+    ),
+    GodaikinDiagnosticSensorDescription(
+        key="cmode_raw",
+        field="Sta_Cmode",
+        label="Cmode (raw)",
+    ),
+    GodaikinDiagnosticSensorDescription(
+        key="cmode_c_raw",
+        field="Sta_Cmode_C",
+        label="Cmode C (raw)",
+    ),
+    GodaikinDiagnosticSensorDescription(
+        key="autom_raw",
+        field="Sta_AutoM",
+        label="AutoM (raw)",
+    ),
+    GodaikinDiagnosticSensorDescription(
+        key="faht_raw",
+        field="Sta_Faht",
+        label="Faht (raw)",
+    ),
+    GodaikinDiagnosticSensorDescription(
+        key="coil_clean_raw",
+        field="Sta_CoilCln",
+        label="Coil Clean (raw)",
+    ),
+)
+
+
+class GodaikinDiagnosticSensor(GodaikinSensorBase):
+    """Raw shadowState.Sta_* diagnostic sensor (disabled by default)."""
+
+    entity_description: GodaikinDiagnosticSensorDescription
+
+    def __init__(
+        self,
+        coordinator: GodaikinDataUpdateCoordinator,
+        unique_id: UniqueID,
+        description: GodaikinDiagnosticSensorDescription,
+    ) -> None:
+        """Initialize the diagnostic sensor."""
+        super().__init__(coordinator, unique_id, description.key)
+        self.entity_description = description
+        self._attr_name = f"{self.aircond.ACName} {description.label}"
+
+    @property
+    def native_value(self) -> int | None:
+        """Return the raw field value."""
+        return getattr(self.aircond.shadowState, self.entity_description.field)
