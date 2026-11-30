@@ -249,12 +249,9 @@ DIAGNOSTIC_SENSORS: tuple[GodaikinDiagnosticSensorDescription, ...] = (
         state_class=_MEASUREMENT,
     ),
     GodaikinDiagnosticSensorDescription(
-        key="compressor_run_time",
+        key="cprt_raw",
         field="Sta_CpRT",
-        label="Compressor Run Time",
-        device_class=SensorDeviceClass.DURATION,
-        native_unit_of_measurement=UnitOfTime.SECONDS,
-        state_class=_MEASUREMENT,
+        label="CpRT (raw)",
     ),
     GodaikinDiagnosticSensorDescription(
         key="discharge_temperature",

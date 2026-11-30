@@ -68,7 +68,7 @@ def test_all_diagnostic_and_disabled_by_default():
     "key,expected",
     [
         ("compressor_frequency", 34),
-        ("compressor_run_time", 600),
+        ("cprt_raw", 600),
         ("discharge_temperature", 52),
         ("outdoor_coil_temperature", 34),
         ("indoor_coil_temperature", 13),
@@ -172,7 +172,7 @@ async def test_setup_unique_ids_unique_and_existing_unchanged():
         "energy",
         "mold_proof_remaining",
         "compressor_frequency",
-        "compressor_run_time",
+        "cprt_raw",
         "discharge_temperature",
         "outdoor_coil_temperature",
         "indoor_coil_temperature",
