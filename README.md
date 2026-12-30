@@ -1,4 +1,4 @@
-# GO DAIKIN (Indonesia) - Home Assistant Integration
+# GO DAIKIN - Home Assistant Integration
 
 A native Home Assistant integration for GO DAIKIN air conditioners. This integration communicates directly with the GO DAIKIN cloud API.
 
