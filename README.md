@@ -5,6 +5,7 @@ A native Home Assistant integration for GO DAIKIN air conditioners. This integra
 NOTE: This is an unofficial integration and is not affiliated with Daikin.
 
 ## Features
+
 - Auto-discover air conditioners in GO DAIKIN
 - Cool/Dry/Fan modes
 - Temperature sensor and setting
@@ -18,14 +19,17 @@ NOTE: This is an unofficial integration and is not affiliated with Daikin.
 ## Installation
 
 ### HACS (Recommended)
+
 1. [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=doubleukay&repository=godaikin-ha)
 2. Or, search for "GO DAIKIN" in HACS store and install
 
 ### Manual Installation
+
 1. Copy the `custom_components/godaikin` directory to your Home Assistant's `custom_components` directory
 2. Restart Home Assistant
 
 ## Configuration
+
 1. Go to Settings → Devices & Services
 2. Click "+ Add Integration"
 3. Search for "GO DAIKIN"
@@ -39,6 +43,7 @@ Your air conditioners will be automatically discovered and added as devices.
 For each air conditioner, the following entities will be created:
 
 ### Climate Entity
+
 - **Control**: HVAC mode (Off, Cool, Dry, Fan Only)
 - **Temperature**: Set and view current/target temperatures
 - **Fan Mode**: Auto, Low, Medium, High
@@ -46,6 +51,7 @@ For each air conditioner, the following entities will be created:
 - **Preset Modes**: None, Boost, Comfort, Eco, Sleep (availability depends on unit capabilities)
 
 ### Sensors
+
 - **Power**: Current power consumption (W)
 - **Indoor Temperature**: Indoor room temperature (°C)
 - **Outdoor Temperature**: Outdoor air temperature (°C)
@@ -53,26 +59,32 @@ For each air conditioner, the following entities will be created:
 - **Mold-proof remaining**: Remaining time in mold-proof mode
 
 #### Diagnostics (disabled by default)
+
 These expose raw unit readings and are disabled by default; enable them from the device page if needed.
+
 - **Sensors**: Compressor Frequency (Hz), Discharge Temperature, Outdoor Coil Temperature, Indoor Coil Temperature, Expansion Valve Position, DC Bus Voltage, Error Code, Indoor/Outdoor Fan Speed (rpm), Indoor Humidity
 - **Binary sensors**: Compressor Running, Error
 - **Raw values**: Outdoor Current, Human Detection, Cmode, Cmode C, CpRT, AutoM, Faht, Coil Clean. Entities marked "(raw)" have an unconfirmed meaning and are shown as unprocessed integers.
 
 ### Configuration
+
 - **Mold-proof**: After the aircond is turned off, run it on fan mode for an hour to reduce mold and bacteria buildup. This is simulated and does not use Daikin's built-in mold-proof mode.
 - **Status LED**: Control the air conditioner's status LED light (if supported)
 
 ## Troubleshooting
 
 ### Authentication Failed
+
 - Verify your GO DAIKIN username (email) and password are correct
 - Ensure your GO DAIKIN account is active and has active subscriptions
 
 ### No Air Conditioners Found
+
 - Check that your air conditioners are properly registered in the GO DAIKIN app
 - Ensure your GO DAIKIN subscription is active
 
 ### Entities Not Updating
+
 - Check the integration logs in Settings → System → Logs
 - Verify your internet connection
 

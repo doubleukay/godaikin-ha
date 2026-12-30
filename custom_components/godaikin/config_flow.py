@@ -13,34 +13,67 @@ from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import selector
 
 from .api import ApiClient
-from .auth import AuthClient, AuthError
-from .const import CONF_MOLD_PROOF_DURATION, DEFAULT_MOLD_PROOF_DURATION, DOMAIN
+from .auth import COGNITO_CLIENT_SECRET, AuthClient, AuthError
+from .const import (
+    CONF_CLIENT_SECRET,
+    CONF_MOLD_PROOF_DURATION,
+    CONF_REGION,
+    DEFAULT_MOLD_PROOF_DURATION,
+    DEFAULT_REGION,
+    DOMAIN,
+    REGION_GATEWAYS,
+    region_base_url,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
-STEP_USER_DATA_SCHEMA = vol.Schema(
-    {
-        vol.Required(CONF_USERNAME): str,
-        vol.Required(CONF_PASSWORD): str,
-    }
-)
+
+def _user_data_schema() -> vol.Schema:
+    """Build the setup form. Pre-fills the client secret from the built-in
+    default (git-ignored client_secret.py / env var) when one is available."""
+    return vol.Schema(
+        {
+            vol.Required(CONF_USERNAME): str,
+            vol.Required(CONF_PASSWORD): selector.TextSelector(
+                selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+            ),
+            vol.Required(CONF_REGION, default=DEFAULT_REGION): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                    translation_key="region",
+                    options=list(REGION_GATEWAYS),
+                )
+            ),
+            vol.Required(
+                CONF_CLIENT_SECRET,
+                default=COGNITO_CLIENT_SECRET or vol.UNDEFINED,
+            ): selector.TextSelector(
+                selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+            ),
+        }
+    )
 
 
 async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str, Any]:
     """Validate the user input allows us to connect.
 
-    Data has the keys from STEP_USER_DATA_SCHEMA with values provided by the user.
+    Data has the keys from the setup form with values provided by the user.
     """
-    auth = AuthClient(username=data[CONF_USERNAME], password=data[CONF_PASSWORD])
+    auth = AuthClient(
+        username=data[CONF_USERNAME],
+        password=data[CONF_PASSWORD],
+        client_secret=data.get(CONF_CLIENT_SECRET),
+    )
 
     try:
         # Try to authenticate
         await auth.async_get_jwt_token()
 
         # Try to fetch air conditioners
-        api = ApiClient(auth)
+        api = ApiClient(auth, base_url=region_base_url(data.get(CONF_REGION)))
         airconds = await api.get_airconds()
 
         if not airconds:
@@ -87,7 +120,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return self.async_create_entry(title=info["title"], data=user_input)
 
         return self.async_show_form(
-            step_id="user", data_schema=STEP_USER_DATA_SCHEMA, errors=errors
+            step_id="user", data_schema=_user_data_schema(), errors=errors
         )
 
     @staticmethod
