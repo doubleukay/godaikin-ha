@@ -6,7 +6,13 @@
                 "description": "Enter your GO DAIKIN credentials",
                 "data": {
                     "username": "Email",
-                    "password": "Password"
+                    "password": "Password",
+                    "region": "Region",
+                    "client_secret": "Cognito client secret"
+                },
+                "data_description": {
+                    "region": "Pick the GO DAIKIN server for your account's country (Indonesia uses International).",
+                    "client_secret": "The GO DAIKIN app's Cognito client secret. Pre-filled if a built-in default is configured on the server."
                 }
             }
         },
@@ -38,6 +44,15 @@
         "switch": {
             "mold_proof": {
                 "name": "Mold-proof"
+            }
+        }
+    },
+    "selector": {
+        "region": {
+            "options": {
+                "international": "Indonesia / International",
+                "malaysia": "Malaysia",
+                "singapore": "Singapore"
             }
         }
     }

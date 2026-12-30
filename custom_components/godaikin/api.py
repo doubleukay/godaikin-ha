@@ -11,14 +11,16 @@ import logging
 from .auth import AuthClient
 from .types import *
 
-BASE_URL = "https://c7zkf7l933.execute-api.ap-southeast-1.amazonaws.com/prod/"
+BASE_URL = "https://jm41kogy2b.execute-api.ap-southeast-1.amazonaws.com/prod/"
 
 _LOGGER = logging.getLogger(__name__)
 
 
 class ApiClient:
-    def __init__(self, auth: AuthClient):
+    def __init__(self, auth: AuthClient, base_url: str = BASE_URL):
         self.auth = auth
+        # API base URL for the configured region (trailing slash expected)
+        self.base_url = base_url
         # Called with (unique_id, desired) after a state change was sent
         self.on_desired_sent: Callable[[UniqueID, dict], None] | None = None
 
@@ -28,7 +30,7 @@ class ApiClient:
     async def _api_request(self, endpoint: str, payload: dict) -> dict:
         jwt_token = await self.auth.async_get_jwt_token()
         async with self.session.post(
-            f"{BASE_URL}{endpoint}",
+            f"{self.base_url}{endpoint}",
             json=payload,
             headers={"authorization": jwt_token},
         ) as resp:

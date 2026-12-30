@@ -14,12 +14,16 @@ from homeassistant.helpers.storage import Store
 from .api import ApiClient
 from .auth import AuthClient
 from .const import (
+    CONF_CLIENT_SECRET,
     CONF_MOLD_PROOF_DURATION,
+    CONF_REGION,
     DEFAULT_MOLD_PROOF_DURATION,
+    DEFAULT_REGION,
     DOMAIN,
     PLATFORMS,
     STORAGE_KEY,
     STORAGE_VERSION,
+    region_base_url,
 )
 from .coordinator import GodaikinDataUpdateCoordinator
 from .mold_proof import (
@@ -35,6 +39,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up GO DAIKIN from a config entry."""
     username = entry.data[CONF_USERNAME]
     password = entry.data[CONF_PASSWORD]
+    # Region and client secret are optional for entries created before these
+    # fields existed; fall back to the default region and the built-in secret.
+    region = entry.data.get(CONF_REGION, DEFAULT_REGION)
+    client_secret = entry.data.get(CONF_CLIENT_SECRET)
 
     # Record which entries may migrate the legacy shared settings before
     # anything below can fail, so the list reflects the entries at upgrade time
@@ -44,8 +52,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         _LOGGER.warning("Could not initialize the legacy migration list: %s", err)
 
     # Initialize authentication and API client
-    auth = AuthClient(username=username, password=password)
-    api = ApiClient(auth)
+    auth = AuthClient(
+        username=username, password=password, client_secret=client_secret
+    )
+    api = ApiClient(auth, base_url=region_base_url(region))
 
     # Initialize coordinator
     coordinator = GodaikinDataUpdateCoordinator(

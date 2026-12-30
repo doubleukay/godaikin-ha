@@ -24,6 +24,7 @@ share/python-wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+apk/
 MANIFEST
 
 # PyInstaller
@@ -223,3 +224,12 @@ __marimo__/
 
 # Local Panasonic refresh token (secret)
 .panasonic_refresh_token
+
+# Local app packages for analysis; never commit
+/apk/
+
+# Local test credentials (secret)
+/.test_env
+
+# GO DAIKIN Cognito client secret (extracted from the app; never commit)
+/custom_components/godaikin/client_secret.py

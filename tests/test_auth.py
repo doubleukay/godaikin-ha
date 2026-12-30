@@ -15,8 +15,9 @@ from custom_components.godaikin.auth import AuthClient, CognitoToken
 pytestmark = pytest.mark.asyncio
 
 
-def _token(expires_in: timedelta, id_token: str = "id") -> CognitoToken:
-    return CognitoToken("access", id_token, "refresh", dt.now() + expires_in)
+def _token(expires_in: timedelta, access_token: str = "access") -> CognitoToken:
+    # get_jwt_token() returns the AccessToken, so tests vary that field.
+    return CognitoToken(access_token, "id", "refresh", dt.now() + expires_in)
 
 
 def _client() -> AuthClient:
@@ -34,7 +35,7 @@ async def test_initial_auth_runs_off_loop():
         return _token(timedelta(hours=1))
 
     client.init_cognito_token = fake_init
-    assert await client.async_get_jwt_token() == "id"
+    assert await client.async_get_jwt_token() == "access"
     assert seen and seen[0] != main
 
 
